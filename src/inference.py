@@ -315,3 +315,124 @@ def _assign_best_adequacy(
         if score > best_scores.get(matched_id, -1.0):
             best_scores[matched_id] = score
             target.adequacy = adequacy_label
+
+
+def run_batch_sequential(
+    images_bytes_list: List[bytes],
+    config: dict,
+    progress_callback=None,
+) -> List[Tuple[List[FindingRecord], List[ToothDetection]]]:
+    """
+    Low-memory batch inference: loads ONE model at a time, runs it across all
+    uploaded OPG images, and unloads it before loading the next model.
+    Ideal for memory-constrained environments like Streamlit Community Cloud (1 GB RAM).
+    """
+    from src.model_loader import (
+        load_model_uncached,
+        unload_model,
+        resolve_hf_repo_id,
+    )
+
+    if not images_bytes_list:
+        return []
+
+    model_configs = config.get("models", {})
+    match_config = config.get("matching", {})
+    hf_repo_id = resolve_hf_repo_id(config)
+
+    n = len(images_bytes_list)
+    img_sizes = [Image.open(io.BytesIO(b)).size for b in images_bytes_list]
+    batch_teeth: List[List[ToothDetection]] = [[] for _ in range(n)]
+    batch_findings: List[List[FindingRecord]] = [[] for _ in range(n)]
+
+    stages = [
+        ("teeth_detector", "Detecting FDI teeth"),
+        ("rct_detector", "Detecting RCT"),
+        ("coronal_restoration", "Detecting Coronal Restorations"),
+        ("lesion_detector", "Detecting Lesions"),
+        ("rct_adequacy", "Checking RCT Adequacy"),
+        ("restoration_adequacy", "Checking Restoration Adequacy"),
+    ]
+
+    for stage_idx, (model_key, stage_label) in enumerate(stages, start=1):
+        if progress_callback:
+            progress_callback((stage_idx - 1) / len(stages), f"Step {stage_idx}/6: {stage_label}...")
+
+        cfg = model_configs.get(model_key, {})
+        framework = cfg.get("framework", "yolo")
+        conf = cfg.get("confidence", 0.35)
+        iou_nms = cfg.get("iou_nms", 0.45)
+        path = cfg.get("path", f"models/{model_key}.pt")
+        num_classes = cfg.get("num_classes")
+
+        model = load_model_uncached(
+            path,
+            framework=framework,
+            num_classes=num_classes,
+            hf_repo_id=hf_repo_id,
+        )
+        try:
+            for i, img_bytes in enumerate(images_bytes_list):
+                raw = _run_detector(model, img_bytes, conf=conf, iou_nms=iou_nms, framework=framework)
+
+                if model_key == "teeth_detector":
+                    img_w, img_h = img_sizes[i]
+                    batch_teeth[i] = resolve_teeth_to_fdi(raw, cfg.get("class_map", {}), img_w, img_h)
+
+                elif model_key == "rct_detector":
+                    for _, c, bbox in raw:
+                        tooth_fdi = match_finding_to_tooth(
+                            bbox, batch_teeth[i], category="RCT",
+                            iof_threshold=match_config.get("iof_threshold", 0.30),
+                            iou_threshold=match_config.get("iou_threshold", 0.20),
+                        ) or "Unassigned"
+                        batch_findings[i].append(FindingRecord(
+                            category="RCT", tooth_fdi=tooth_fdi, adequacy="N/A",
+                            source="AI", confidence=c, bbox=bbox,
+                        ))
+
+                elif model_key == "coronal_restoration":
+                    for _, c, bbox in raw:
+                        tooth_fdi = match_finding_to_tooth(
+                            bbox, batch_teeth[i], category="Coronal Restoration",
+                            iof_threshold=match_config.get("iof_threshold", 0.30),
+                            iou_threshold=match_config.get("iou_threshold", 0.20),
+                        ) or "Unassigned"
+                        batch_findings[i].append(FindingRecord(
+                            category="Coronal Restoration", tooth_fdi=tooth_fdi, adequacy="N/A",
+                            source="AI", confidence=c, bbox=bbox,
+                        ))
+
+                elif model_key == "lesion_detector":
+                    for _, c, bbox in raw:
+                        tooth_fdi = match_finding_to_tooth(
+                            bbox, batch_teeth[i], category="Lesion",
+                            iof_threshold=match_config.get("iof_threshold", 0.30),
+                            iou_threshold=match_config.get("iou_threshold", 0.20),
+                            apical_expansion_ratio=match_config.get("apical_expansion_ratio", 0.40),
+                        ) or "Unassigned"
+                        batch_findings[i].append(FindingRecord(
+                            category="Lesion", tooth_fdi=tooth_fdi, adequacy="N/A",
+                            source="AI", confidence=c, bbox=bbox,
+                        ))
+
+                elif model_key == "rct_adequacy":
+                    _assign_best_adequacy(
+                        batch_findings[i], raw,
+                        cfg.get("class_map", {1: "adequate_rct", 2: "inadequate_rct"}),
+                        category="RCT", iou_threshold=match_config.get("iou_threshold", 0.20),
+                    )
+
+                elif model_key == "restoration_adequacy":
+                    _assign_best_adequacy(
+                        batch_findings[i], raw,
+                        cfg.get("class_map", {1: "adequate_restoration", 2: "inadequate_restoration"}),
+                        category="Coronal Restoration", iou_threshold=match_config.get("iou_threshold", 0.20),
+                    )
+        finally:
+            unload_model(model)
+
+    if progress_callback:
+        progress_callback(1.0, "✅ Analysis complete!")
+
+    return list(zip(batch_findings, batch_teeth))

@@ -433,7 +433,9 @@ Generated in-memory via `BytesIO` + `openpyxl` so no temporary files linger on d
 ## 9. Deployment & Non-Functional Considerations
 
 - **No Auth / Open Access**: No user database, login page, or role checks; all state lives ephemerally in each browser tab's `st.session_state`.
-- **Model Caching**: Load all PyTorch/YOLO models once using `@st.cache_resource` so repeated reruns and multi-image batches do not reload weights into RAM/VRAM.
+- **Model Caching & Low-Memory Deployment**:
+  - Locally, models can be cached via `@st.cache_resource` (`low_memory_mode: false`).
+  - For memory-constrained free hosting (e.g., Streamlit Community Cloud 1 GB RAM), `low_memory_mode: true` runs `run_batch_sequential` (loads 1 model at a time, runs it across the batch, then unloads it) and auto-downloads missing `.pt` weights from a Hugging Face Model Hub repo (`HF_REPO_ID`).
 - **Duplicate Filename Handling**: If two uploaded files share the same `fileName`, either deduplicate or disambiguate cleanly (e.g., warn the user or append a suffix) so Excel rows remain unambiguous.
 - **Streamlit Configuration (`.streamlit/config.toml`)**:
   - Increase `maxUploadSize` (e.g., `500` MB) to support batches of high-resolution OPG images.

@@ -1,6 +1,12 @@
 # Meditron — Model & Inference Configuration
 # Update model paths and class mappings to match your trained weights.
 
+deployment:
+  # Set your public Hugging Face Model repo ID (e.g. "prash-code-19/meditron-weights")
+  # Can also be overridden via Streamlit Secrets (HF_REPO_ID) or env var.
+  hf_repo_id: ""
+  low_memory_mode: true   # Load 1 model at a time across the batch (recommended for Streamlit Cloud 1 GB RAM)
+
 models:
   teeth_detector:
     framework: "rfdetr_large"

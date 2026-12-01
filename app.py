@@ -136,34 +136,49 @@ with st.sidebar:
             if slider_key in st.session_state:
                 models_cfg.setdefault(model_key, {})["confidence"] = st.session_state[slider_key]
 
-        progress_bar = st.progress(0, text="Loading AI models...")
-        from src.inference import run_inference_pipeline
-        from src.model_loader import load_all_models
-
-        models = load_all_models(run_config)
+        low_memory = run_config.get("deployment", {}).get("low_memory_mode", False)
         display_names = check_duplicate_filenames([uf.name for uf in uploaded_files])
-        total = len(uploaded_files)
+        images_data = [uf.read() for uf in uploaded_files]
+        case_ids = [add_case(name, data) for name, data in zip(display_names, images_data)]
 
-        for i, (uf, display_name) in enumerate(zip(uploaded_files, display_names)):
-            progress_bar.progress(
-                (i + 1) / total,
-                text=f"Analyzing {i+1}/{total} — {display_name}",
-            )
-            image_bytes = uf.read()
-            case_id = add_case(display_name, image_bytes)
+        if low_memory:
+            progress_bar = st.progress(0, text="Starting low-memory sequential analysis...")
+            from src.inference import run_batch_sequential
 
-            try:
-                findings, teeth = run_inference_pipeline(
-                    image_bytes, models, run_config
-                )
-                case = get_case(case_id)
+            def _on_progress(frac: float, msg: str):
+                progress_bar.progress(min(max(frac, 0.0), 1.0), text=msg)
+
+            results = run_batch_sequential(images_data, run_config, progress_callback=_on_progress)
+            for cid, (findings, teeth) in zip(case_ids, results):
+                case = get_case(cid)
                 if case:
                     case.findings = findings
                     case.detected_teeth = teeth
-            except Exception as e:
-                st.warning(f"Inference error on `{display_name}`: {e}")
+        else:
+            progress_bar = st.progress(0, text="Loading AI models...")
+            from src.inference import run_inference_pipeline
+            from src.model_loader import load_all_models
 
-        progress_bar.progress(1.0, text="✅ Analysis complete!")
+            models = load_all_models(run_config)
+            total = len(uploaded_files)
+
+            for i, (cid, display_name, image_bytes) in enumerate(zip(case_ids, display_names, images_data)):
+                progress_bar.progress(
+                    (i + 1) / total,
+                    text=f"Analyzing {i+1}/{total} — {display_name}",
+                )
+                try:
+                    findings, teeth = run_inference_pipeline(
+                        image_bytes, models, run_config
+                    )
+                    case = get_case(cid)
+                    if case:
+                        case.findings = findings
+                        case.detected_teeth = teeth
+                except Exception as e:
+                    st.warning(f"Inference error on `{display_name}`: {e}")
+
+            progress_bar.progress(1.0, text="✅ Analysis complete!")
         st.session_state.analysis_complete = True
 
     # --- Batch Stats ---

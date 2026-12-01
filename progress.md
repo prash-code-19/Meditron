@@ -68,3 +68,4 @@
 | 2026-12-01 | Updated `teeth_detector` back to `yolo` (`position_1`–`position_8` resolved to FDI `11–48` by quadrant); 11/11 tests passing |
 | 2026-12-01 | Switched `teeth_detector` back to `rfdetr_large` (`num_classes: 33`, FDI `11–48`) |
 | 2026-12-01 | Fixed RF-DETR 1-indexed `class_map` (`1: adequate_*`, `2: inadequate_*`) and best-score adequacy matching in `src/inference.py` |
+| 2026-12-01 | Added Hugging Face Hub auto-download (`src/model_loader.py`) and low-memory sequential batch inference (`run_batch_sequential` in `src/inference.py`) for Streamlit Cloud free tier |
