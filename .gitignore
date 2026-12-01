@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Trained model weights (large binaries — host separately or via Git LFS)
+models/*.pt
+models/*.pth
+models/*.onnx
+*.pt
+*.pth
+*.onnx
+
+# Patient OPGs, uploads & generated reports
+*.xlsx
+*.xls
+uploads/
+outputs/
+
+# Environment & Streamlit secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

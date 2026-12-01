@@ -1,0 +1,98 @@
+# Meditron — Model & Inference Configuration
+# Update model paths and class mappings to match your trained weights.
+
+models:
+  teeth_detector:
+    framework: "rfdetr_large"
+    num_classes: 33
+    path: "models/teeth_detector.pt"
+    confidence: 0.40
+    iou_nms: 0.45
+    # Map RF-DETR class index → FDI tooth number string
+    class_map:
+      0: "11"
+      1: "12"
+      2: "13"
+      3: "14"
+      4: "15"
+      5: "16"
+      6: "17"
+      7: "18"
+      8: "21"
+      9: "22"
+      10: "23"
+      11: "24"
+      12: "25"
+      13: "26"
+      14: "27"
+      15: "28"
+      16: "31"
+      17: "32"
+      18: "33"
+      19: "34"
+      20: "35"
+      21: "36"
+      22: "37"
+      23: "38"
+      24: "41"
+      25: "42"
+      26: "43"
+      27: "44"
+      28: "45"
+      29: "46"
+      30: "47"
+      31: "48"
+
+  rct_detector:
+    framework: "rfdetr_large"
+    num_classes: 1
+    path: "models/rct_detector.pt"
+    confidence: 0.35
+    iou_nms: 0.45
+    class_map:
+      0: "RCT"
+
+  coronal_restoration:
+    framework: "rfdetr_large"
+    num_classes: 1
+    path: "models/coronal_restoration.pt"
+    confidence: 0.35
+    iou_nms: 0.45
+    class_map:
+      0: "Coronal Restoration"
+
+  lesion_detector:
+    framework: "yolo"
+    path: "models/lesion_detector.pt"
+    confidence: 0.30
+    iou_nms: 0.45
+    class_map:
+      0: "Lesion"
+
+  rct_adequacy:
+    framework: "rfdetr_large"
+    num_classes: 2
+    path: "models/rct_adequacy.pt"
+    confidence: 0.35
+    iou_nms: 0.45
+    adequacy_mode: "full_image_bbox"   # "full_image_bbox" or "crop_classifier"
+    class_map:
+      1: "adequate_rct"
+      2: "inadequate_rct"
+
+  restoration_adequacy:
+    framework: "rfdetr_large"
+    num_classes: 2
+    path: "models/restoration_adequacy.pt"
+    confidence: 0.35
+    iou_nms: 0.45
+    adequacy_mode: "full_image_bbox"   # "full_image_bbox" or "crop_classifier"
+    class_map:
+      1: "adequate_restoration"
+      2: "inadequate_restoration"
+
+matching:
+  iof_threshold: 0.30            # Minimum Intersection-over-Finding-Area
+  iou_threshold: 0.20            # Minimum IoU for tooth-to-finding match
+  apical_expansion_ratio: 0.40   # Extend tooth box by this ratio for lesion matching
+  crop_padding: 0.15             # Padding around ROI when cropping for adequacy models

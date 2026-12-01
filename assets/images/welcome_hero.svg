@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" fill="none">
+  <!-- Panoramic jaw silhouette -->
+  <path d="M40 85 Q80 25 160 20 Q240 25 280 85" stroke="#0D7377" stroke-width="2" fill="none" opacity="0.3"/>
+  <path d="M50 80 Q85 30 160 25 Q235 30 270 80" stroke="#0D7377" stroke-width="1.5" fill="none" opacity="0.2"/>
+  <!-- Tooth silhouettes along the arch -->
+  <g opacity="0.25" fill="#0D7377">
+    <rect x="75" y="38" width="8" height="16" rx="3"/>
+    <rect x="88" y="33" width="8" height="18" rx="3"/>
+    <rect x="101" y="30" width="9" height="20" rx="3"/>
+    <rect x="115" y="27" width="10" height="22" rx="3"/>
+    <rect x="130" y="25" width="10" height="22" rx="4"/>
+    <rect x="145" y="23" width="10" height="20" rx="4"/>
+    <rect x="160" y="23" width="10" height="20" rx="4"/>
+    <rect x="175" y="25" width="10" height="22" rx="4"/>
+    <rect x="190" y="27" width="10" height="22" rx="3"/>
+    <rect x="205" y="30" width="9" height="20" rx="3"/>
+    <rect x="219" y="33" width="8" height="18" rx="3"/>
+    <rect x="232" y="38" width="8" height="16" rx="3"/>
+  </g>
+  <!-- Scan lines -->
+  <line x1="30" y1="95" x2="290" y2="95" stroke="#0D7377" stroke-width="1" opacity="0.15"/>
+  <line x1="35" y1="100" x2="285" y2="100" stroke="#0D7377" stroke-width="0.5" opacity="0.1"/>
+  <!-- Center crosshair -->
+  <circle cx="160" cy="60" r="2" fill="#0D7377" opacity="0.3"/>
+  <line x1="150" y1="60" x2="170" y2="60" stroke="#0D7377" stroke-width="0.8" opacity="0.2"/>
+  <line x1="160" y1="50" x2="160" y2="70" stroke="#0D7377" stroke-width="0.8" opacity="0.2"/>
+</svg>
