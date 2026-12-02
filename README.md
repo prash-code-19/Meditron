@@ -60,3 +60,45 @@ Meditron-main/
     ├── inference.py           # Multi-model OPG detection & adequacy pipeline
     ├── visualization.py       # Bounding-box rendering & CLAHE image enhancement
     └── excel_exporter.py      # Structured .xlsx clinical report generator
+```
+
+---
+
+## Local Installation & Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/<YOUR_USERNAME>/<REPO_NAME>.git
+   cd <REPO_NAME>
+   ```
+
+2. **Create and activate a virtual environment:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate        # Linux / macOS
+   # venv\Scripts\activate         # Windows
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the Streamlit app:**
+   ```bash
+   streamlit run app.py
+   ```
+
+---
+
+## Deployment (Streamlit Cloud / Hugging Face Spaces)
+
+- **Model Weights:** Model weights are fetched automatically from **Hugging Face** as configured in `config.yaml` (if using a private Hugging Face repository, add `HF_TOKEN` to your Streamlit Secrets or Space Environment Variables).
+- **Entry Point:** `app.py`
+- **SDK Version:** Streamlit `1.45.1`
+
+---
+
+## Clinical Disclaimer
+
+*Meditron is intended strictly for academic research and clinical decision-support assistance. All AI-generated detections and adequacy classifications must be verified by a licensed dental professional before clinical diagnosis or treatment planning.*
