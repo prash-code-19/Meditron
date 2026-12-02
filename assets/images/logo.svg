@@ -1,6 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
-  <path d="M18 2C13.5 2 11 5.5 11 10c0 3 1 5 1.5 7.5C13 20 13 22 13 24c0 3 1.5 5 3 7 .5.7 1.2 1 2 1s1.5-.3 2-1c1.5-2 3-4 3-7 0-2 0-4 .5-6.5C24 15 25 13 25 10c0-4.5-2.5-8-7-8z" fill="#0D7377" opacity="0.9"/>
-  <path d="M14 10.5h8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M18 6.5v8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="18" cy="10.5" r="3" stroke="#fff" stroke-width="1" fill="none" opacity="0.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <defs>
+    <linearGradient id="meditronGrad" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A5C5F"/>
+      <stop offset="55%" stop-color="#0D7377"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <linearGradient id="toothGrad" x1="36" y1="28" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F7FA"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="104" height="104" rx="26" fill="url(#meditronGrad)"/>
+  <rect x="13" y="13" width="94" height="94" rx="21" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M26 38V28C26 26.8954 26.8954 26 28 26H38" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M94 38V28C94 26.8954 93.1046 26 92 26H82" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M26 82V92C26 93.1046 26.8954 94 28 94H38" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M94 82V92C94 93.1046 93.1046 94 92 94H82" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M44 33C36.5 33 32 39 32 47.5C32 55.5 35.5 61.5 37.5 70C39.2 77.2 40.5 87 45.5 87C49.5 87 51.2 79 54.5 72.5C56.2 69.2 58 68 60 68C62 68 63.8 69.2 65.5 72.5C68.8 79 70.5 87 74.5 87C79.5 87 80.8 77.2 82.5 70C84.5 61.5 88 55.5 88 47.5C88 39 83.5 33 76 33C70.5 33 66 36.2 60 36.2C54 36.2 49.5 33 44 33Z" fill="url(#toothGrad)"/>
+  <rect x="57.5" y="42" width="5" height="17" rx="2.5" fill="#0D7377"/>
+  <rect x="51.5" y="48" width="17" height="5" rx="2.5" fill="#0D7377"/>
+  <circle cx="60" cy="50.5" r="2.2" fill="#14B8A6"/>
 </svg>
