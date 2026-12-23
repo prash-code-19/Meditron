@@ -80,14 +80,15 @@ def _get_line_width(image_width: int) -> int:
 
 
 def _get_font(size: int = 14):
-    """Try to load a truetype font; fall back to default."""
-    try:
-        return ImageFont.truetype("arial.ttf", size)
-    except (OSError, IOError):
+    """Load a bold truetype font; fall back to Pillow's scalable default."""
+    for name in ("arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
         try:
-            return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
-        except (OSError, IOError):
-            return ImageFont.load_default()
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    # Without a size, load_default() returns a tiny font that is unreadable
+    # once a large OPG is scaled down to fit the screen.
+    return ImageFont.load_default(size=size)
 
 
 def _draw_label(draw: ImageDraw.Draw, text: str, position: tuple,
@@ -136,7 +137,7 @@ def draw_findings_on_image(
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
     w, h = img.size
     line_width = _get_line_width(w)
-    font_size = max(12, int(w / 80))
+    font_size = max(14, int(w / 90))
     font = _get_font(font_size)
 
     # Optional CLAHE contrast enhancement
@@ -150,7 +151,7 @@ def draw_findings_on_image(
         tooth_color = COLORS["Tooth"]
         for td in detected_teeth:
             if td.bbox and td.bbox != (0, 0, 0, 0):
-                draw.rectangle(td.bbox, outline=tooth_color, width=max(1, line_width - 1))
+                draw.rectangle(td.bbox, outline=tooth_color, width=line_width)
                 _draw_label(draw, f"#{td.tooth_fdi}", (td.bbox[0], td.bbox[1]),
                            tooth_color, font, w, h)
 

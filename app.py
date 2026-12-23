@@ -343,7 +343,7 @@ def render_image_card(case: ImageCase, focus_category: str = None, card_key: str
                 show_teeth=show_teeth,
                 apply_clahe=apply_clahe,
             )
-            st.image(annotated_img, use_container_width=True)
+            st.image(annotated_img, use_container_width=True, output_format="PNG")
         except Exception:
             st.image(case.image_bytes, use_container_width=True)
 
