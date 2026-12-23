@@ -189,6 +189,9 @@ with st.sidebar:
                     models_cfg.setdefault(model_key, {})["confidence"] = st.session_state[slider_key]
 
             low_memory = run_config.get("deployment", {}).get("low_memory_mode", False)
+            # Local installs can override config.yaml, e.g. to keep models loaded.
+            if os.getenv("MEDITRON_LOW_MEMORY") is not None:
+                low_memory = os.environ["MEDITRON_LOW_MEMORY"] == "1"
             display_names = check_duplicate_filenames([uf.name for uf in uploaded_files])
             images_data = [uf.getvalue() for uf in uploaded_files]
             case_ids = [add_case(name, data) for name, data in zip(display_names, images_data)]
